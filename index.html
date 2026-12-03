@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Celestial Cosmos • Best Friend Surprise</title>
+
+  <!-- Google Fonts: Cinzel & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cinzel"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            void: '#05060F',
+            nebula: '#0E122B',
+            indigoGlow: '#4F46E5',
+            violetGlow: '#9333EA',
+            cyanGlow: '#22D3EE',
+            starGold: '#FCD34D',
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float-gentle': 'floatGentle 6s ease-in-out infinite',
+          },
+          keyframes: {
+            floatGentle: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #05060F;
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+
+    /* Fullscreen Interactive Cosmos Canvas */
+    #cosmosCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+    }
+
+    /* Ambient Aurora Gradient Overlay */
+    .aurora-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(79, 70, 229, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(147, 51, 234, 0.20) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(34, 211, 238, 0.14) 0%, transparent 50%),
+        linear-gradient(180deg, #04050C 0%, #090C20 55%, #05060F 100%);
+    }
+
+    /* Glassmorphism Holographic Panels */
+    .holo-glass {
+      background: rgba(14, 18, 43, 0.58);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.75),
+        inset 0 1px 1px rgba(255, 255, 255, 0.18),
+        0 0 30px rgba(79, 70, 229, 0.22);
+    }
+
+    /* 3D Holographic Card Perspective */
+    .tilt-stage {
+      perspective: 1200px;
+    }
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: -100%;
+      background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, 0.18) 0%, transparent 55%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .tilt-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Constellation Star Node Pulse */
+    @keyframes nodePing {
+      0% { transform: scale(1); opacity: 0.85; }
+      75%, 100% { transform: scale(2.3); opacity: 0; }
+    }
+    .star-node-ring {
+      animation: nodePing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    /* Typewriter Blinking Cursor */
+    .type-cursor::after {
+      content: '▋';
+      color: #22D3EE;
+      margin-left: 2px;
+      animation: blinkCursor 0.85s infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Custom Scrollbar inside modal */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(5, 6, 15, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(147, 51, 234, 0.5); border-radius: 99px; }
+
+    /* Dedicated Full-Screen Surprise View & Gift Orb Pulse */
+    #surpriseView {
+      background:
+        radial-gradient(circle at 22% 22%, rgba(147, 51, 234, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 78% 28%, rgba(34, 211, 238, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 82%, rgba(252, 211, 77, 0.14) 0%, transparent 50%),
+        rgba(5, 6, 15, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    @keyframes orbPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 22px rgba(34, 211, 238, 0.35), inset 0 0 16px rgba(252, 211, 77, 0.2);
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 38px rgba(252, 211, 77, 0.6), inset 0 0 24px rgba(147, 51, 234, 0.45);
+      }
+    }
+
+    .gift-orb-active {
+      animation: orbPulse 2.4s ease-in-out infinite;
+      border-color: rgba(252, 211, 77, 0.75) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Deep Midnight Aurora Backdrop -->
+  <div class="aurora-backdrop"></div>
+
+  <!-- Interactive 60FPS Particle & Constellation Canvas -->
+  <canvas id="cosmosCanvas"></canvas>
+
+  <!-- Floating Top HUD Bar -->
+  <header class="fixed top-0 inset-x-0 z-30 px-4 py-3.5 sm:px-8 flex items-center justify-between pointer-events-none">
+    <!-- Left Celestial Title -->
+    <div class="pointer-events-auto flex items-center gap-2.5 holo-glass px-3.5 py-2 rounded-full">
+      <span class="w-2.5 h-2.5 rounded-full bg-cyanGlow shadow-[0_0_10px_#22D3EE] animate-pulse"></span>
+      <span class="font-display text-xs sm:text-sm font-semibold tracking-widest uppercase text-slate-100">
+        Cosmos <span class="text-starGold">✦</span> <span id="hudTargetName" class="text-cyanGlow">SHAMIMA</span>
+      </span>
+    </div>
+
+    <!-- Right Controls: Ambient Audio + Customize -->
+    <div class="pointer-events-auto flex items-center gap-2 sm:gap-3">
+      <!-- Web Audio Synthesizer Toggle -->
+      <button
+        id="audioToggleBtn"
+        onclick="toggleAmbientAudio()"
+        class="holo-glass hover:border-cyanGlow/50 px-3.5 py-2 rounded-full text-xs font-medium text-slate-200 flex items-center gap-2 transition-all active:scale-95"
+        title="Toggle Celestial Ambient Chimes"
+      >
+        <span id="audioIcon" class="text-sm">🔇</span>
+        <span id="audioLabel" class="hidden sm:inline">Sound Off</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- STAGE 1: Locked Orb Prompt Overlay -->
+  <div id="introOverlay" class="fixed inset-x-0 bottom-10 sm:bottom-14 z-20 flex flex-col items-center text-center px-4 pointer-events-none transition-all duration-700">
+    <div class="pointer-events-auto max-w-md space-y-4 animate-float-gentle">
+      <p class="font-display text-xs sm:text-sm tracking-[0.28em] uppercase text-cyanGlow/90">
+        A Celestial Surprise Awaits
+      </p>
+      <h1 class="font-display text-2xl sm:text-4xl font-bold text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.25)]">
+        Touch The Cosmic Core
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-300/80 max-w-xs mx-auto leading-relaxed">
+        Tap the glowing energy sphere or press below to ignite the stardust show.
+      </p>
+      <div class="pt-1">
+        <button
+          id="unlockBtn"
+          onclick="unlockCosmos()"
+          class="px-7 py-3.5 rounded-full font-semibold text-xs sm:text-sm tracking-wider uppercase text-void bg-gradient-to-r from-starGold via-amber-300 to-cyanGlow shadow-[0_0_30px_rgba(252,211,77,0.45)] hover:shadow-[0_0_45px_rgba(34,211,238,0.75)] transition-all hover:scale-105 active:scale-95"
+        >
+          ✦ Unlock Surprise
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 2: Interactive Constellation Star Nodes Layer (Appears after Unlock) -->
+  <div id="constellationLayer" class="fixed inset-0 z-10 hidden pointer-events-none">
+    <!-- Star Node Buttons injected dynamically via JS -->
+  </div>
+
+  <!-- STAGE 2 Bottom Action Bar: Make a Wish & Fireworks -->
+  <div id="unlockedBottomBar" class="fixed bottom-5 sm:bottom-8 inset-x-0 z-20 hidden px-4 flex-col items-center gap-3 pointer-events-none transition-all duration-700 opacity-0 translate-y-4">
+    <p id="constellationHint" class="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-cyanGlow/90 bg-void/60 px-4 py-1 rounded-full backdrop-blur-md border border-white/10">
+      ✦ Tap any glowing constellation star to decode a memory
+    </p>
+    <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+      <button
+        onclick="openWishModal()"
+        class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-void bg-gradient-to-r from-starGold to-amber-300 shadow-[0_0_25px_rgba(252,211,77,0.4)] hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
+      >
+        <span>🌠 Make a Wish</span>
+      </button>
+      <button
+        onclick="openSurprisePage()"
+        class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-void bg-gradient-to-r from-cyanGlow via-starGold to-amber-300 border border-white/30 shadow-[0_0_30px_rgba(34,211,238,0.55)] hover:shadow-[0_0_42px_rgba(252,211,77,0.75)] hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
+      >
+        <span>🎁 Surprise</span>
+      </button>
+      <button
+        onclick="launchGrandFireworks()"
+        class="holo-glass hover:border-cyanGlow/60 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
+      >
+        <span>🎆 Sky Fireworks</span>
+      </button>
+      <button
+        onclick="reformNameParticles()"
+        class="holo-glass hover:border-violetGlow/60 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-slate-200 hover:scale-105 active:scale-95 transition-all"
+        title="Re-assemble Stardust Name"
+      >
+        ✨ Replay Name
+      </button>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN COSMIC SURPRISE PAGE ("I LOVE YOU MY BOU SHAMIMA" + CREATIVE IDEAS) -->
+  <section id="surpriseView" class="fixed inset-0 z-30 hidden overflow-y-auto px-4 pt-20 pb-12 sm:px-8 transition-opacity duration-300">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <!-- Top Navigation Bar Inside Surprise Page -->
+      <div class="flex items-center justify-between gap-3">
+        <button
+          onclick="closeSurprisePage()"
+          class="holo-glass hover:border-cyanGlow/60 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-cyanGlow flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
+        >
+          <span>← Back to Cosmos</span>
+        </button>
+        <span class="holo-glass px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.22em] text-starGold">
+          ✦ Special Sanctuary ✦
+        </span>
+      </div>
+
+      <!-- Hero Cosmic Declaration -->
+      <div class="holo-glass rounded-3xl p-6 sm:p-10 text-center border border-starGold/35 shadow-[0_0_50px_rgba(147,51,234,0.35)] space-y-3">
+        <p class="text-xs sm:text-sm uppercase tracking-[0.32em] text-cyanGlow font-semibold">
+          ✦ Celestial Dedication ✦
+        </p>
+        <h2 class="font-display text-2xl sm:text-5xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-starGold via-pink-200 to-cyanGlow drop-shadow-[0_0_24px_rgba(252,211,77,0.4)]">
+          I LOVE YOU MY BOU SHAMIMA
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          Welcome to your personal corner of the cosmos—crafted with stardust bursts, a secret note, and three glowing gift orbs made just for you.
+        </p>
+      </div>
+
+      <!-- Idea 1: Interactive Stardust Heart & Fireworks Launcher -->
+      <div class="holo-glass rounded-3xl p-5 sm:p-7 border border-cyanGlow/25 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-[0.25em] text-cyanGlow">
+              Idea 01 • Interactive Sky Launcher
+            </span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white mt-0.5">
+              Stardust Heart &amp; Fireworks Sky
+            </h3>
+          </div>
+          <button
+            onclick="burstSurpriseHeartsAndFireworks()"
+            class="px-4 py-2 rounded-full text-xs font-semibold text-void bg-gradient-to-r from-starGold to-amber-300 shadow-[0_0_20px_rgba(252,211,77,0.4)] hover:scale-105 active:scale-95 transition-all self-start sm:self-auto"
+          >
+            💖 Burst Hearts &amp; Fireworks
+          </button>
+        </div>
+
+        <!-- Clickable / Tappable Aurora Heart Sky Pad -->
+        <div
+          id="heartSkyPad"
+          onclick="handleSkyPadClick(event)"
+          class="relative h-44 sm:h-52 rounded-2xl border border-dashed border-cyanGlow/40 bg-void/65 overflow-hidden cursor-pointer flex flex-col items-center justify-center text-center px-4 transition-colors hover:border-starGold/60"
+        >
+          <div id="floatingHeartsLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+          <span class="text-2xl sm:text-3xl mb-1.5 pointer-events-none">✨💖🎆</span>
+          <p class="text-xs sm:text-sm font-medium text-slate-100 pointer-events-none">
+            Tap anywhere inside this aurora sky to launch glowing hearts &amp; fireworks!
+          </p>
+          <p id="heartLaunchCounter" class="text-[11px] text-cyanGlow/90 mt-1 pointer-events-none">
+            0 stardust hearts launched
+          </p>
+        </div>
+      </div>
+
+      <!-- Idea 2: Secret Love & Friendship Note Typewriter Card -->
+      <div class="tilt-stage">
+        <div class="tilt-card holo-glass rounded-3xl p-6 sm:p-8 border border-violetGlow/35 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigoGlow to-violetGlow flex items-center justify-center text-xl shadow-lg">
+                💌
+              </span>
+              <div>
+                <span class="block text-[10px] font-bold uppercase tracking-[0.25em] text-starGold">
+                  Idea 02 • Secret Note
+                </span>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-white">
+                  A Note For Bou Shamima
+                </h3>
+              </div>
+            </div>
+            <button
+              onclick="replaySecretNoteTypewriter()"
+              class="px-4 py-2 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-cyanGlow border border-cyanGlow/30 transition-all active:scale-95"
+            >
+              ↻ Replay Typewriter
+            </button>
+          </div>
+
+          <div class="min-h-[115px] flex items-center">
+            <p id="secretNoteText" class="text-sm sm:text-base text-slate-100 leading-relaxed type-cursor"></p>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-starGold/90 italic">
+            <span>Written across the stars for you</span>
+            <span>— Forever Yours</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Idea 3: Three Animated Cosmic Gift Orbs -->
+      <div class="holo-glass rounded-3xl p-6 sm:p-8 border border-starGold/25 space-y-5">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-[0.25em] text-starGold">
+            Idea 03 • Cosmic Gift Orbs
+          </span>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white mt-0.5">
+            Tap Each Glowing Orb To Claim Your Gift
+          </h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Gift Orb 1 -->
+          <button
+            id="giftOrb-0"
+            onclick="activateGiftOrb(0)"
+            class="holo-glass rounded-2xl p-5 text-center flex flex-col items-center gap-3 border border-white/15 hover:border-starGold/60 transition-all active:scale-95"
+          >
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-starGold via-amber-300 to-pink-400 text-void text-2xl flex items-center justify-center shadow-[0_0_25px_rgba(252,211,77,0.45)]">
+              😊
+            </div>
+            <h4 class="font-display text-sm sm:text-base font-bold text-white">Endless Smiles</h4>
+            <p id="giftOrbDesc-0" class="text-xs text-slate-300 leading-relaxed">
+              A bright orbit of joy, warm laughter, and sunlit days whenever you need a lift.
+            </p>
+            <span id="giftOrbBadge-0" class="text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white/10 text-cyanGlow">
+              Tap to Glow
+            </span>
+          </button>
+
+          <!-- Gift Orb 2 -->
+          <button
+            id="giftOrb-1"
+            onclick="activateGiftOrb(1)"
+            class="holo-glass rounded-2xl p-5 text-center flex flex-col items-center gap-3 border border-white/15 hover:border-cyanGlow/60 transition-all active:scale-95"
+          >
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-cyanGlow via-indigoGlow to-violetGlow text-white text-2xl flex items-center justify-center shadow-[0_0_25px_rgba(34,211,238,0.45)]">
+              🌙
+            </div>
+            <h4 class="font-display text-sm sm:text-base font-bold text-white">Midnight Talks</h4>
+            <p id="giftOrbDesc-1" class="text-xs text-slate-300 leading-relaxed">
+              Unlimited late-night conversations under quiet skies where every feeling is heard.
+            </p>
+            <span id="giftOrbBadge-1" class="text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white/10 text-cyanGlow">
+              Tap to Glow
+            </span>
+          </button>
+
+          <!-- Gift Orb 3 -->
+          <button
+            id="giftOrb-2"
+            onclick="activateGiftOrb(2)"
+            class="holo-glass rounded-2xl p-5 text-center flex flex-col items-center gap-3 border border-white/15 hover:border-violetGlow/60 transition-all active:scale-95"
+          >
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-violetGlow via-pink-500 to-starGold text-white text-2xl flex items-center justify-center shadow-[0_0_25px_rgba(147,51,234,0.45)]">
+              🛡️
+            </div>
+            <h4 class="font-display text-sm sm:text-base font-bold text-white">Always By Your Side</h4>
+            <p id="giftOrbDesc-2" class="text-xs text-slate-300 leading-relaxed">
+              An unbreakable promise of care, loyalty, and support through every season ahead.
+            </p>
+            <span id="giftOrbBadge-2" class="text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white/10 text-cyanGlow">
+              Tap to Glow
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: Holographic 3D Tilt Memory Card Modal -->
+  <div id="memoryModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-void/65 backdrop-blur-md transition-opacity duration-300">
+    <div class="tilt-stage w-full max-w-md">
+      <div
+        id="holoCard"
+        class="tilt-card holo-glass rounded-3xl p-6 sm:p-8 text-left space-y-5 border border-cyanGlow/30"
+      >
+        <!-- Top Star Header -->
+        <div class="flex items-center justify-between border-b border-white/10 pb-4">
+          <div class="flex items-center gap-2.5">
+            <span id="memStarBadge" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigoGlow to-violetGlow flex items-center justify-center text-lg shadow-lg">
+              ✦
+            </span>
+            <div>
+              <span id="memNodeCode" class="block text-[10px] font-bold uppercase tracking-[0.25em] text-cyanGlow">
+                STAR NODE 01 // 05
+              </span>
+              <h3 id="memTitle" class="font-display text-lg sm:text-xl font-bold text-white">
+                Constellation Memory
+              </h3>
+            </div>
+          </div>
+          <button
+            onclick="closeMemoryModal()"
+            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition-colors"
+            aria-label="Close Memory Card"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Typewriter Message Area -->
+        <div class="min-h-[125px] flex flex-col justify-center">
+          <p id="memTypewriterText" class="text-sm sm:text-base text-slate-100/95 leading-relaxed font-normal type-cursor"></p>
+        </div>
+
+        <!-- Signature & Next Star Navigation -->
+        <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+          <span class="text-xs italic text-starGold/90">
+            — From <span id="memSenderDisplay">Your Best Friend</span>
+          </span>
+          <button
+            onclick="nextConstellationMemory()"
+            class="px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-indigoGlow to-violetGlow hover:from-cyanGlow hover:to-indigoGlow hover:text-void text-white transition-all shadow-md active:scale-95"
+          >
+            Next Star →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shooting Star Wish Maker Modal -->
+  <div id="wishModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-void/70 backdrop-blur-md">
+    <div class="holo-glass rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 border border-starGold/30">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-[0.25em] text-starGold">Celestial Wish Engine</span>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-0.5">Send A Wish To The Stars</h3>
+        </div>
+        <button onclick="closeWishModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Type a dream, goal, or wish for our friendship. Watch it streak across the midnight sky as a shooting star!
+      </p>
+      <input
+        type="text"
+        id="wishInput"
+        maxlength="90"
+        placeholder="e.g., May all our wildest dreams come true..."
+        class="w-full px-4 py-3 rounded-xl bg-void/80 border border-white/20 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-starGold"
+      />
+      <div class="flex justify-end gap-2.5 pt-1">
+        <button onclick="closeWishModal()" class="px-4 py-2.5 rounded-full text-xs font-medium text-slate-300 hover:bg-white/10">Cancel</button>
+        <button
+          onclick="launchWishStar()"
+          class="px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-void bg-gradient-to-r from-starGold to-amber-300 shadow-[0_0_20px_rgba(252,211,77,0.4)] hover:scale-105 active:scale-95 transition-all"
+        >
+          🌠 Launch Shooting Star
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300">
+    <div class="holo-glass px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-starGold border border-starGold/40 shadow-2xl whitespace-nowrap">
+      <span id="toastText">✨ Magic activated</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. STATE & CONSTELLATION MEMORY DATA
+     * ============================================================================
+     */
+    const state = {
+      friendName: 'SHAMIMA',
+      senderName: 'Your Best Friend',
+      unlocked: false,
+      activeMemoryIndex: 0,
+      audioEnabled: false,
+      memories: [
+        {
+          icon: '👑',
+          title: 'The Irreplaceable One',
+          text: 'Across every timeline and every galaxy, having you as my best friend is still my favorite miracle. Thank you for bringing light, laughter, and calm into my world every single day.'
+        },
+        {
+          icon: '😂',
+          title: 'Unmatched Chaos & Joy',
+          text: 'Nobody else can turn a completely ordinary moment into a core memory that leaves us crying with laughter. Life is infinitely brighter whenever you are around.'
+        },
+        {
+          icon: '🛡️',
+          title: 'Always In Your Corner',
+          text: 'No matter how loud the world gets or what plot twists life throws at us, remember you never walk alone. I will always be your safe space and loudest cheerleader.'
+        },
+        {
+          icon: '✨',
+          title: 'Purest Soul Energy',
+          text: 'Your kindness, strength, and effortless warmth inspire everyone lucky enough to know you. Never dim your shine—you are truly one of a kind.'
+        },
+        {
+          icon: '🚀',
+          title: 'To Every Future Adventure',
+          text: 'Our story is just getting started. Here is to late-night talks, spontaneous trips, big dreams coming true, and a friendship that outlasts the stars.'
+        }
+      ]
+    };
+
+    // Normalized screen coordinates (0..1) for the 5 Constellation Stars
+    const constellationCoords = [
+      { x: 0.22, y: 0.34 },
+      { x: 0.38, y: 0.22 },
+      { x: 0.52, y: 0.36 },
+      { x: 0.68, y: 0.24 },
+      { x: 0.78, y: 0.40 }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. WEB AUDIO API CELESTIAL SYNTHESIZER (100% Standalone / Offline)
+     * ============================================================================
+     */
+    let audioCtx = null;
+    let ambientInterval = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playChimeNote(freq, duration = 2.4, volume = 0.06, type = 'sine') {
+      if (!state.audioEnabled) return;
+      initAudio();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function playExplosionChord() {
+      if (!state.audioEnabled) return;
+      // Pentatonic Celestial Shimmer (C5, E5, G5, B5, D6)
+      const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+      notes.forEach((f, idx) => {
+        setTimeout(() => playChimeNote(f, 3.0, 0.055, 'sine'), idx * 75);
+      });
+    }
+
+    function toggleAmbientAudio() {
+      state.audioEnabled = !state.audioEnabled;
+      const icon = document.getElementById('audioIcon');
+      const label = document.getElementById('audioLabel');
+
+      if (state.audioEnabled) {
+        initAudio();
+        icon.textContent = '🔊';
+        label.textContent = 'Sound On';
+        showToast('🎵 Celestial ambient chimes enabled');
+
+        // Pentatonic ethereal scale
+        const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+        playChimeNote(523.25, 2.5, 0.05);
+
+        ambientInterval = setInterval(() => {
+          if (!state.audioEnabled) return;
+          const randomFreq = scale[Math.floor(Math.random() * scale.length)];
+          playChimeNote(randomFreq, 3.2, 0.035, 'sine');
+        }, 1800);
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'Sound Off';
+        if (ambientInterval) clearInterval(ambientInterval);
+        showToast('🔇 Sound muted');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. HTML5 CANVAS 3D PARTICLE ENGINE (Orb -> Fireworks -> Name Morphing)
+     * ============================================================================
+     */
+    const canvas = document.getElementById('cosmosCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const pointer = { x: width / 2, y: height / 2, active: false };
+
+    // Collections
+    let bgStars = [];
+    let fireflies = [];
+    let trailParticles = [];
+    let fireworks = [];
+    let shootingStars = [];
+    let morphParticles = [];
+
+    const MORPH_COUNT = 680;
+    let orbRotation = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      if (state.unlocked) {
+        assignTextTargets(state.friendName);
+        positionConstellationNodes();
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // Track Mouse & Touch for Stardust Trails & Orb Interaction
+    function updatePointer(x, y) {
+      pointer.x = x;
+      pointer.y = y;
+      pointer.active = true;
+
+      // Spawn glowing cursor stardust
+      for (let i = 0; i < 3; i++) {
+        trailParticles.push({
+          x: x + (Math.random() - 0.5) * 8,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.4 - 0.3,
+          size: Math.random() * 2.4 + 0.8,
+          alpha: 1,
+          color: Math.random() > 0.4 ? '#22D3EE' : '#FCD34D'
+        });
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    // Click directly on the 3D Energy Orb in Canvas to unlock
+    canvas.addEventListener('click', (e) => {
+      if (!state.unlocked) {
+        const dx = e.clientX - width / 2;
+        const dy = e.clientY - height * 0.42;
+        if (Math.hypot(dx, dy) < 155) {
+          unlockCosmos();
+        }
+      }
+    });
+
+    // Initialize Background Starfield & Golden Fireflies
+    function initCosmosAtmosphere() {
+      bgStars = Array.from({ length: 160 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.6 + 0.3,
+        twinkleSpeed: Math.random() * 0.03 + 0.01,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      fireflies = Array.from({ length: 34 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: (Math.random() - 0.5) * 0.6,
+        r: Math.random() * 2.5 + 1.5,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      // Initialize 3D Sphere / Heart-Orb Morph Particles
+      morphParticles = [];
+      for (let i = 0; i < MORPH_COUNT; i++) {
+        // Fibonacci Sphere distribution for 3D rotating crystal orb
+        const phi = Math.acos(1 - (2 * (i + 0.5)) / MORPH_COUNT);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+
+        morphParticles.push({
+          // Current 2D screen pos
+          x: width / 2,
+          y: height * 0.42,
+          vx: 0,
+          vy: 0,
+          // 3D sphere unit coords
+          sx: Math.sin(phi) * Math.cos(theta),
+          sy: Math.sin(phi) * Math.sin(theta),
+          sz: Math.cos(phi),
+          // Target text coords
+          tx: width / 2,
+          ty: height * 0.62,
+          size: Math.random() * 2.2 + 1.2,
+          color: i % 3 === 0 ? '#FCD34D' : i % 3 === 1 ? '#22D3EE' : '#C084FC',
+          explodeTimer: 0
+        });
+      }
+    }
+
+    // Sample pixels from offscreen canvas to form custom Best Friend Name in Stardust
+    function assignTextTargets(nameText) {
+      const cleanText = (nameText || 'SHAMIMA').toUpperCase().trim();
+      const offCanvas = document.createElement('canvas');
+      const offCtx = offCanvas.getContext('2d');
+
+      offCanvas.width = width;
+      offCanvas.height = height;
+
+      // Responsive font sizing so long names fit cleanly on mobile & desktop
+      const maxWidth = width * 0.84;
+      let fontSize = Math.min(width * 0.16, 135);
+      offCtx.font = `800 ${fontSize}px "Cinzel", Georgia, serif`;
+
+      while (offCtx.measureText(cleanText).width > maxWidth && fontSize > 34) {
+        fontSize -= 4;
+        offCtx.font = `800 ${fontSize}px "Cinzel", Georgia, serif`;
+      }
+
+      offCtx.fillStyle = '#FFFFFF';
+      offCtx.textAlign = 'center';
+      offCtx.textBaseline = 'middle';
+
+      // Position name neatly below the constellation stars
+      const textY = height * 0.64;
+      offCtx.fillText(cleanText, width / 2, textY);
+
+      const imgData = offCtx.getImageData(0, 0, width, height).data;
+      const points = [];
+      const step = width < 600 ? 4 : 5;
+
+      for (let y = 0; y < height; y += step) {
+        for (let x = 0; x < width; x += step) {
+          const alpha = imgData[(y * width + x) * 4 + 3];
+          if (alpha > 140) {
+            points.push({ x, y });
+          }
+        }
+      }
+
+      if (points.length === 0) return;
+
+      // Shuffle points for organic assembly
+      for (let i = points.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [points[i], points[j]] = [points[j], points[i]];
+      }
+
+      morphParticles.forEach((p, idx) => {
+        const target = points[idx % points.length];
+        p.tx = target.x + (Math.random() - 0.5) * 2;
+        p.ty = target.y + (Math.random() - 0.5) * 2;
+      });
+    }
+
+    // Spawn Fireworks Burst
+    function spawnFirework(x, y) {
+      const colors = ['#FCD34D', '#22D3EE', '#E879F9', '#818CF8', '#FB7185'];
+      const baseColor = colors[Math.floor(Math.random() * colors.length)];
+      const count = 65;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = Math.random() * 5.5 + 1.8;
+        fireworks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.016 + 0.012,
+          size: Math.random() * 2.5 + 1,
+          color: Math.random() > 0.3 ? baseColor : '#FFFFFF'
+        });
+      }
+      playChimeNote(659.25 + Math.random() * 350, 1.6, 0.04);
+    }
+
+    function launchGrandFireworks() {
+      showToast('🎆 Celestial fireworks celebration!');
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          const fx = width * (0.18 + Math.random() * 0.64);
+          const fy = height * (0.16 + Math.random() * 0.35);
+          spawnFirework(fx, fy);
+        }, i * 320);
+      }
+    }
+
+    // Spawn Shooting Star (Optionally carrying a wish label)
+    function spawnShootingStar(wishLabel = '') {
+      const startX = Math.random() * (width * 0.4);
+      const startY = Math.random() * (height * 0.25) + 40;
+      shootingStars.push({
+        x: startX,
+        y: startY,
+        vx: (width * 0.75) / 65,
+        vy: (height * 0.28) / 65,
+        life: 1,
+        label: wishLabel
+      });
+      playChimeNote(987.77, 2.2, 0.06);
+    }
+
+    // Main 60FPS Render Loop
+    function animateCosmos() {
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Draw Twinkling Background Stars
+      bgStars.forEach((s) => {
+        s.phase += s.twinkleSpeed;
+        const opacity = 0.25 + ((Math.sin(s.phase) + 1) / 2) * 0.75;
+        ctx.fillStyle = `rgba(248, 250, 252, ${opacity})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 2. Draw Floating Golden Fireflies
+      fireflies.forEach((f) => {
+        f.x += f.vx;
+        f.y += f.vy;
+        f.phase += 0.04;
+        if (f.x < 0) f.x = width;
+        if (f.x > width) f.x = 0;
+        if (f.y < 0) f.y = height;
+        if (f.y > height) f.y = 0;
+
+        const glow = 0.35 + ((Math.sin(f.phase) + 1) / 2) * 0.65;
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 4);
+        grad.addColorStop(0, `rgba(252, 211, 77, ${glow})`);
+        grad.addColorStop(1, 'rgba(252, 211, 77, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 3. Draw Animated Constellation Lines (when unlocked)
+      if (state.unlocked) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.32)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.lineDashOffset = -performance.now() * 0.02;
+
+        ctx.beginPath();
+        constellationCoords.forEach((pt, idx) => {
+          const px = pt.x * width;
+          const py = pt.y * height;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Update & Draw Morph Particles (3D Rotating Orb -> Exploding Stardust Name)
+      orbRotation += 0.014;
+      const orbCenterX = width / 2;
+      const orbCenterY = height * 0.42;
+      const orbRadius = Math.min(width, height) * (width < 600 ? 0.24 : 0.17);
+
+      // Ambient Core Glow behind Orb when locked
+      if (!state.unlocked) {
+        const pulseRadius = orbRadius * (1.35 + Math.sin(orbRotation * 2.5) * 0.12);
+        const coreGrad = ctx.createRadialGradient(orbCenterX, orbCenterY, 10, orbCenterX, orbCenterY, pulseRadius);
+        coreGrad.addColorStop(0, 'rgba(252, 211, 77, 0.28)');
+        coreGrad.addColorStop(0.5, 'rgba(147, 51, 234, 0.18)');
+        coreGrad.addColorStop(1, 'rgba(5, 6, 15, 0)');
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(orbCenterX, orbCenterY, pulseRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      morphParticles.forEach((p) => {
+        if (!state.unlocked) {
+          // 3D Y-axis + slight X-axis rotation
+          const cosY = Math.cos(orbRotation);
+          const sinY = Math.sin(orbRotation);
+          const rx = p.sx * cosY - p.sz * sinY;
+          const rz = p.sz * cosY + p.sx * sinY;
+
+          const perspective = 320 / (320 + rz * 110);
+          const targetX = orbCenterX + rx * orbRadius * perspective;
+          const targetY = orbCenterY + p.sy * orbRadius * perspective;
+
+          p.x += (targetX - p.x) * 0.12;
+          p.y += (targetY - p.y) * 0.12;
+
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0.25, Math.min(1, (rz + 1.4) / 2.2));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * perspective, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Explosion impulse phase followed by magnetic pull to Name Coordinates
+          if (p.explodeTimer > 0) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.94;
+            p.vy *= 0.94;
+            p.explodeTimer--;
+          } else {
+            // Spring pull toward target letter coordinate
+            const dx = p.tx - p.x;
+            const dy = p.ty - p.y;
+            p.x += dx * 0.065;
+            p.y += dy * 0.065;
+
+            // Interactive pointer repulsion ripple over the stardust name
+            if (pointer.active) {
+              const mdx = p.x - pointer.x;
+              const mdy = p.y - pointer.y;
+              const dist = Math.hypot(mdx, mdy);
+              if (dist < 65 && dist > 0) {
+                const force = (65 - dist) / 65;
+                p.x += (mdx / dist) * force * 8;
+                p.y += (mdy / dist) * force * 8;
+              }
+            }
+          }
+
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = 0.92;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.globalAlpha = 1;
+
+      // 5. Draw Fireworks Particles
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        fw.x += fw.vx;
+        fw.y += fw.vy;
+        fw.vy += 0.05; // gentle cosmic gravity
+        fw.alpha -= fw.decay;
+
+        if (fw.alpha <= 0) {
+          fireworks.splice(i, 1);
+          continue;
+        }
+
+        ctx.fillStyle = fw.color;
+        ctx.globalAlpha = fw.alpha;
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, fw.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 6. Draw Shooting Stars
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.013;
+
+        if (st.life <= 0) {
+          spawnFirework(st.x, st.y);
+          shootingStars.splice(i, 1);
+          continue;
+        }
+
+        // Glowing tail
+        const tailGrad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
+        tailGrad.addColorStop(0, `rgba(252, 211, 77, ${st.life})`);
+        tailGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+
+        ctx.strokeStyle = tailGrad;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+        ctx.stroke();
+
+        // Bright head
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Floating Wish Text trailing behind star
+        if (st.label) {
+          ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = `rgba(252, 211, 77, ${st.life})`;
+          ctx.fillText(`✨ "${st.label}"`, st.x - 40, st.y - 14);
+        }
+      }
+
+      // 7. Draw Cursor Stardust Trail
+      for (let i = trailParticles.length - 1; i >= 0; i--) {
+        const tp = trailParticles[i];
+        tp.x += tp.vx;
+        tp.y += tp.vy;
+        tp.alpha -= 0.028;
+
+        if (tp.alpha <= 0) {
+          trailParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.fillStyle = tp.color;
+        ctx.globalAlpha = tp.alpha;
+        ctx.beginPath();
+        ctx.arc(tp.x, tp.y, tp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(animateCosmos);
+    }
+
+    /**
+     * ============================================================================
+     * 4. INTERACTIVE UNLOCK, CONSTELLATION NODES & 3D HOLOGRAPHIC CARDS
+     * ============================================================================
+     */
+    function unlockCosmos() {
+      if (state.unlocked) return;
+      state.unlocked = true;
+
+      // Explode Orb particles outward before morphing into Best Friend's Name
+      morphParticles.forEach((p) => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 14 + 4;
+        p.vx = Math.cos(angle) * speed;
+        p.vy = Math.sin(angle) * speed;
+        p.explodeTimer = 26;
+      });
+
+      assignTextTargets(state.friendName);
+      playExplosionChord();
+
+      // Launch celebratory fireworks
+      spawnFirework(width * 0.5, height * 0.35);
+      setTimeout(() => spawnFirework(width * 0.3, height * 0.28), 250);
+      setTimeout(() => spawnFirework(width * 0.7, height * 0.28), 450);
+
+      // Hide Intro Prompt
+      const intro = document.getElementById('introOverlay');
+      intro.classList.add('opacity-0', 'translate-y-6');
+      setTimeout(() => intro.classList.add('hidden'), 650);
+
+      // Show Constellation Stars & Bottom Action Bar
+      renderConstellationNodes();
+      const cLayer = document.getElementById('constellationLayer');
+      cLayer.classList.remove('hidden');
+
+      const bottomBar = document.getElementById('unlockedBottomBar');
+      bottomBar.classList.remove('hidden');
+      bottomBar.classList.add('flex');
+      requestAnimationFrame(() => {
+        bottomBar.classList.remove('opacity-0', 'translate-y-4');
+      });
+
+      showToast(`✨ Stardust aligned for ${state.friendName}!`);
+    }
+
+    function reformNameParticles() {
+      morphParticles.forEach((p) => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 10 + 3;
+        p.vx = Math.cos(angle) * speed;
+        p.vy = Math.sin(angle) * speed;
+        p.explodeTimer = 20;
+      });
+      assignTextTargets(state.friendName);
+      playExplosionChord();
+    }
+
+    function renderConstellationNodes() {
+      const layer = document.getElementById('constellationLayer');
+      layer.innerHTML = constellationCoords.map((pt, idx) => {
+        const mem = state.memories[idx];
+        return `
+          <button
+            id="starNode-${idx}"
+            onclick="openMemoryModal(${idx})"
+            style="left: ${pt.x * 100}%; top: ${pt.y * 100}%;"
+            class="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 group flex flex-col items-center focus:outline-none"
+            aria-label="Open Star Memory ${idx + 1}: ${mem.title}"
+          >
+            <div class="relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12">
+              <span class="star-node-ring absolute inset-0 rounded-full bg-cyanGlow/35"></span>
+              <span class="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-starGold via-amber-200 to-cyanGlow text-void font-bold text-xs flex items-center justify-center shadow-[0_0_20px_#22D3EE] group-hover:scale-125 transition-transform">
+                ✦
+              </span>
+            </div>
+            <span class="mt-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase bg-void/75 text-slate-100 border border-white/15 backdrop-blur-md group-hover:border-starGold group-hover:text-starGold transition-colors whitespace-nowrap">
+              0${idx + 1} • ${mem.title}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function positionConstellationNodes() {
+      constellationCoords.forEach((pt, idx) => {
+        const el = document.getElementById(`starNode-${idx}`);
+        if (el) {
+          el.style.left = `${pt.x * 100}%`;
+          el.style.top = `${pt.y * 100}%`;
+        }
+      });
+    }
+
+    // Typewriter Effect Controller
+    let typewriterTimer = null;
+    function runTypewriter(text, elementId) {
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      const el = document.getElementById(elementId);
+      el.textContent = '';
+      let i = 0;
+      typewriterTimer = setInterval(() => {
+        if (i < text.length) {
+          el.textContent += text.charAt(i);
+          i++;
+        } else {
+          clearInterval(typewriterTimer);
+        }
+      }, 22);
+    }
+
+    function openMemoryModal(index) {
+      state.activeMemoryIndex = index;
+      const mem = state.memories[index];
+
+      document.getElementById('memStarBadge').textContent = mem.icon;
+      document.getElementById('memNodeCode').textContent = `STAR NODE 0${index + 1} // 05`;
+      document.getElementById('memTitle').textContent = mem.title;
+      document.getElementById('memSenderDisplay').textContent = state.senderName;
+
+      const modal = document.getElementById('memoryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      playChimeNote(587.33 + index * 65, 2.0, 0.05);
+      runTypewriter(mem.text, 'memTypewriterText');
+    }
+
+    function closeMemoryModal() {
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      const modal = document.getElementById('memoryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function nextConstellationMemory() {
+      const nextIdx = (state.activeMemoryIndex + 1) % state.memories.length;
+      openMemoryModal(nextIdx);
+    }
+
+    // 3D Tilt Physics on Holographic Card (Mouse & Touch)
+    const holoCard = document.getElementById('holoCard');
+    function handleCardTilt(clientX, clientY) {
+      const rect = holoCard.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      const rotateX = ((y - centerY) / centerY) * -10;
+      const rotateY = ((x - centerX) / centerX) * 10;
+
+      holoCard.style.setProperty('--glare-x', `${(x / rect.width) * 100}%`);
+      holoCard.style.setProperty('--glare-y', `${(y / rect.height) * 100}%`);
+      holoCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    }
+
+    holoCard.addEventListener('mousemove', (e) => handleCardTilt(e.clientX, e.clientY));
+    holoCard.addEventListener('mouseleave', () => {
+      holoCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+    holoCard.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        handleCardTilt(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    holoCard.addEventListener('touchend', () => {
+      holoCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+
+    /**
+     * ============================================================================
+     * 5. WISH MAKER & CUSTOMIZATION MODALS
+     * ============================================================================
+     */
+    function openWishModal() {
+      const m = document.getElementById('wishModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.getElementById('wishInput').focus();
+    }
+
+    function closeWishModal() {
+      const m = document.getElementById('wishModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function launchWishStar() {
+      const input = document.getElementById('wishInput');
+      const wish = input.value.trim() || 'Infinite happiness & friendship forever';
+      input.value = '';
+      closeWishModal();
+      spawnShootingStar(wish);
+      showToast('🌠 Your wish is streaking across the sky!');
+    }
+
+    /**
+     * ============================================================================
+     * 6. FULL-SCREEN SURPRISE VIEW ("I LOVE YOU MY BOU SHAMIMA") & INTERACTIVE IDEAS
+     * ============================================================================
+     */
+    const secretNoteMessage =
+      'I LOVE YOU MY BOU SHAMIMA — you bring warmth, grace, and unforgettable magic into my life. Whenever the sky feels heavy, remember how deeply you are cherished, admired, and celebrated every single day.';
+
+    let secretNoteTimer = null;
+    let launchedHeartsCount = 0;
+
+    const giftOrbResponses = [
+      '✨ Endless Smiles activated! May your days overflow with pure joy and light.',
+      '🌙 Midnight Talks activated! Whenever the stars are out, I am always here to listen.',
+      '💖 Always By Your Side activated! You are never alone in any universe.'
+    ];
+
+    function openSurprisePage() {
+      const view = document.getElementById('surpriseView');
+      view.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        view.classList.remove('opacity-0');
+      });
+
+      playExplosionChord();
+      launchGrandFireworks();
+      replaySecretNoteTypewriter();
+      showToast('🎁 Welcome to your Surprise, Bou Shamima!');
+    }
+
+    function closeSurprisePage() {
+      if (secretNoteTimer) clearInterval(secretNoteTimer);
+      const view = document.getElementById('surpriseView');
+      view.classList.add('opacity-0');
+      setTimeout(() => {
+        view.classList.add('hidden');
+      }, 250);
+    }
+
+    function replaySecretNoteTypewriter() {
+      if (secretNoteTimer) clearInterval(secretNoteTimer);
+      const el = document.getElementById('secretNoteText');
+      el.textContent = '';
+      let idx = 0;
+      secretNoteTimer = setInterval(() => {
+        if (idx < secretNoteMessage.length) {
+          el.textContent += secretNoteMessage.charAt(idx);
+          idx++;
+        } else {
+          clearInterval(secretNoteTimer);
+        }
+      }, 24);
+    }
+
+    function spawnFloatingHeartAt(clientX, clientY) {
+      const pad = document.getElementById('heartSkyPad');
+      const heartsLayer = document.getElementById('floatingHeartsLayer');
+      if (!pad || !heartsLayer) return;
+
+      const rect = pad.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      const heartSymbols = ['💖', '✨', '💛', '💜', '🩵'];
+      const heart = document.createElement('span');
+      heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+      heart.style.position = 'absolute';
+      heart.style.left = `${x}px`;
+      heart.style.top = `${y}px`;
+      heart.style.fontSize = `${Math.random() * 12 + 18}px`;
+      heart.style.transform = 'translate(-50%, -50%) scale(0.6)';
+      heart.style.transition = 'transform 1.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.1s ease-out';
+      heart.style.opacity = '1';
+
+      heartsLayer.appendChild(heart);
+
+      requestAnimationFrame(() => {
+        heart.style.transform = `translate(${(Math.random() - 0.5) * 70 - 10}px, -75px) scale(1.25)`;
+        heart.style.opacity = '0';
+      });
+
+      setTimeout(() => {
+        heart.remove();
+      }, 1150);
+
+      // Also trigger a matching canvas firework burst behind the view
+      spawnFirework(clientX, clientY);
+      playChimeNote(523.25 + Math.random() * 440, 1.5, 0.045);
+
+      launchedHeartsCount++;
+      const counter = document.getElementById('heartLaunchCounter');
+      if (counter) {
+        counter.textContent = `${launchedHeartsCount} stardust ${launchedHeartsCount === 1 ? 'heart' : 'hearts'} launched`;
+      }
+    }
+
+    function handleSkyPadClick(event) {
+      spawnFloatingHeartAt(event.clientX, event.clientY);
+    }
+
+    function burstSurpriseHeartsAndFireworks() {
+      const pad = document.getElementById('heartSkyPad');
+      const rect = pad ? pad.getBoundingClientRect() : {
+        left: width * 0.25,
+        top: height * 0.25,
+        width: width * 0.5,
+        height: 180
+      };
+
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          const rx = rect.left + rect.width * (0.15 + Math.random() * 0.7);
+          const ry = rect.top + rect.height * (0.2 + Math.random() * 0.6);
+          spawnFloatingHeartAt(rx, ry);
+        }, i * 140);
+      }
+    }
+
+    function activateGiftOrb(orbIndex) {
+      const orbEl = document.getElementById(`giftOrb-${orbIndex}`);
+      const badgeEl = document.getElementById(`giftOrbBadge-${orbIndex}`);
+      if (!orbEl || !badgeEl) return;
+
+      orbEl.classList.add('gift-orb-active');
+      badgeEl.textContent = '✦ Gift Glowing ✦';
+      badgeEl.classList.remove('bg-white/10', 'text-cyanGlow');
+      badgeEl.classList.add('bg-starGold/20', 'text-starGold');
+
+      const rect = orbEl.getBoundingClientRect();
+      spawnFirework(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      playChimeNote(587.33 + orbIndex * 110, 2.2, 0.055);
+      showToast(giftOrbResponses[orbIndex] || '✨ Cosmic gift activated!');
+    }
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-3');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-3');
+      }, 2800);
+    }
+
+    // Boot Sequence
+    window.onload = function () {
+      initCosmosAtmosphere();
+      animateCosmos();
+    };
+  </script>
+</body>
+</html>
